@@ -1,14 +1,20 @@
 # TradingView MCP Server
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes **41 TradingView market-data tools** to Claude and other AI agents — no rate limiting, no API key required.
+A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes **41 TradingView market-data tools** and **1 MCP resource** (`exchanges://list`) to Claude and other AI agents — no API key required.
 
 ## Project structure
 
 ```
 tradingview-mcp/
-├── mcp_server.py                      # MCP server — 41 tools
-├── tradingview_historical_fetcher.py  # Historical OHLCV helper
+├── mcp_server.py                      # MCP server — 41 tools + 1 resource
+├── tradingview_historical_fetcher.py  # Historical OHLCV WebSocket fetcher
+├── tests/
+│   └── test_mcp_server.py             # Unit tests (mocked network/WebSocket)
+├── .github/workflows/ci.yml           # GitHub Actions test workflow
+├── .env.example                       # Optional environment variables template
+├── pyproject.toml                     # Packaging & pytest configuration
 ├── requirements.txt
+├── LICENSE
 └── README.md
 ```
 
@@ -19,27 +25,48 @@ pip install -r requirements.txt
 python mcp_server.py
 ```
 
-Add it to your Claude Code config (`.mcp.json`):
+Or install in editable mode and run via the console script:
+
+```bash
+pip install -e .
+tradingview-mcp
+```
+
+Add it to your Claude Code / MCP client config (`.mcp.json`):
 
 ```json
 {
   "tradingview": {
     "type": "stdio",
     "command": "python",
-    "args": ["/path/to/mcp_server.py"]
+    "args": ["/path/to/tradingview-mcp/mcp_server.py"]
   }
 }
 ```
 
 ## Environment variables
 
-Create a `.env` file for optional features:
+Copy `.env.example` to `.env` for optional features:
+
+```bash
+cp .env.example .env
+```
 
 ```bash
 # Required only for get_watchlist_tickers
 # Copy from browser cookies while logged into tradingview.com
 TV_SESSION_ID=your_sessionid_cookie
 TV_SESSION_SIGN=your_sessionid_sign_cookie
+
+# Optional: path to a local SQLite portfolio database for get_portfolio_stocks
+TV_PORTFOLIO_DB=/path/to/trading_bot.db
+```
+
+## Running tests
+
+```bash
+pip install -e ".[dev]"
+pytest -v
 ```
 
 ## Available tools (41)
@@ -78,14 +105,14 @@ TV_SESSION_SIGN=your_sessionid_sign_cookie
 | `get_volume_profile` | Volume by price bucket (POC, VAH, VAL) |
 | `detect_unfilled_gaps` | Open price gaps on the chart |
 | `consecutive_candles_scan` | Scan for N consecutive bullish/bearish candles |
-| `advanced_candle_pattern` | Doji, engulfing, hammer, shooting star, etc. |
+| `advanced_candle_pattern` | Multi-timeframe TA alignment |
 | `bollinger_scan` | Screen stocks near BB extremes |
 
 #### Historical data & correlation
 | Tool | Description |
 |------|-------------|
-| `get_historical_ohlcv` | OHLCV candles (1m → 1M) |
-| `calculate_correlation` | Pearson correlation between two symbols |
+| `get_historical_ohlcv` | OHLCV candles (1m -> 1M) via WebSocket |
+| `calculate_correlation` | Pearson & Spearman correlation between two symbols |
 | `list_available_pairs` | Browse forex pairs by base/quote currency |
 
 #### Options & volatility
@@ -124,11 +151,18 @@ TV_SESSION_SIGN=your_sessionid_sign_cookie
 |------|-------------|
 | `get_portfolio_stocks` | Read a local SQLite portfolio database |
 
+#### MCP Resources
+- `exchanges://list` (`list_exchanges`) — Supported exchanges grouped by region and asset class.
+
 ## Tech stack
 
-- Python 3.9+, [FastMCP](https://github.com/jlowin/fastmcp)
-- TradingView public APIs (scanner, options-charting, news-mediator)
-- Pandas, NumPy (backtesting engine)
+- Python 3.10+, [FastMCP](https://github.com/modelcontextprotocol/python-sdk)
+- TradingView public APIs (scanner, WebSocket OHLCV, options-charting, news-mediator)
+- Pandas, NumPy, SciPy (backtesting & analytics engine)
+
+## License
+
+[MIT](LICENSE)
 
 ## Disclaimer
 
