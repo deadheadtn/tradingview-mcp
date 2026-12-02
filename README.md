@@ -1,6 +1,23 @@
 # TradingView MCP Server
 
+[![CI](https://github.com/deadheadtn/tradingview-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/deadheadtn/tradingview-mcp/actions/workflows/ci.yml)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![MCP Tools 41](https://img.shields.io/badge/MCP%20Tools-41-purple.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes **41 TradingView market-data tools** and **1 MCP resource** (`exchanges://list`) to Claude and other AI agents — no API key required.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["MCP Client (Claude · Cursor · VS Code)"] -->|stdio / FastMCP| Server["mcp_server.py (41 Tools + Exchanges Resource)"]
+    Server --> Screener["TradingView Scanner & TA APIs"]
+    Server --> WS["tradingview_historical_fetcher.py (WebSocket OHLCV)"]
+    Server --> Options["Options IV & News Endpoints"]
+    Server --> Engine["Pandas / NumPy / SciPy Backtester"]
+    Server -. optional .-> Local["TV Cookies (Watchlists) · SQLite Portfolio DB"]
+```
 
 ## Project structure
 
@@ -32,7 +49,9 @@ pip install -e .
 tradingview-mcp
 ```
 
-Add it to your Claude Code / MCP client config (`.mcp.json`):
+Add it to your MCP client config:
+
+**Claude Code (`.mcp.json`)**:
 
 ```json
 {
@@ -40,6 +59,18 @@ Add it to your Claude Code / MCP client config (`.mcp.json`):
     "type": "stdio",
     "command": "python",
     "args": ["/path/to/tradingview-mcp/mcp_server.py"]
+  }
+}
+```
+
+**Claude Desktop (`claude_desktop_config.json`) / Cursor**:
+
+```json
+{
+  "mcpServers": {
+    "tradingview": {
+      "command": "tradingview-mcp"
+    }
   }
 }
 ```
