@@ -13,7 +13,6 @@ dependencies = [
     "mcp>=1.0.0",
     "requests>=2.31.0",
     "tradingview-ta>=3.3.0",
-    "tradingview-screener>=3.0.0",
     "pandas>=2.2.0",
     "numpy>=1.26.0",
     "scipy>=1.10.0",
@@ -31,7 +30,7 @@ dev = [
 tradingview-mcp = "mcp_server:main"
 
 [tool.setuptools]
-py-modules = ["mcp_server", "tradingview_historical_fetcher"]
+py-modules = ["mcp_server", "tradingview_historical_fetcher", "tradingview_screener_compat"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

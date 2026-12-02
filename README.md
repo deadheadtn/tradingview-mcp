@@ -25,6 +25,7 @@ flowchart LR
 tradingview-mcp/
 ├── mcp_server.py                      # MCP server — 41 tools + 1 resource
 ├── tradingview_historical_fetcher.py  # Historical OHLCV WebSocket fetcher
+├── tradingview_screener_compat.py     # Built-in TradingView scanner fallback client
 ├── tests/
 │   └── test_mcp_server.py             # Unit tests (mocked network/WebSocket)
 ├── .github/workflows/ci.yml           # GitHub Actions test workflow

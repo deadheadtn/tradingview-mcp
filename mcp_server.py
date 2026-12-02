@@ -52,7 +52,12 @@ try:
 
     SCREENER_OK = True
 except ImportError:
-    SCREENER_OK = False
+    try:
+        from tradingview_screener_compat import Column, Query
+
+        SCREENER_OK = True
+    except ImportError:
+        SCREENER_OK = False
 
 try:
     from tradingview_ta import Interval, TA_Handler

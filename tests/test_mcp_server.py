@@ -324,3 +324,35 @@ def test_historical_fetcher_parses_websocket_frames_and_closes():
     assert df["date"].iloc[0].tzinfo == timezone.utc
     mock_ws.close.assert_called_once()
     assert fetcher.ws is None
+
+
+def test_screener_compat_query_and_column():
+    from tradingview_screener_compat import Column, Query
+
+    q = (
+        Query()
+        .set_markets("crypto")
+        .select("name", "close")
+        .where(Column("exchange").isin(["BINANCE"]), Column("close") >= 100)
+        .order_by("close", ascending=False)
+        .limit(5)
+    )
+    assert q.url == "https://scanner.tradingview.com/crypto/scan"
+    assert q.query["columns"] == ["name", "close"]
+    assert q.query["range"] == [0, 5]
+    assert q.query["sort"]["sortBy"] == "close"
+    assert q.query["sort"]["sortOrder"] == "desc"
+    assert len(q.query["filter"]) == 2
+
+    mock_resp = MagicMock()
+    mock_resp.json.return_value = {
+        "totalCount": 1,
+        "data": [{"s": "BINANCE:BTCUSDT", "d": ["BTCUSDT", 95000.0]}],
+    }
+    with patch("tradingview_screener_compat.requests.post", return_value=mock_resp):
+        total, df = q.get_scanner_data()
+
+    assert total == 1
+    assert list(df.columns) == ["ticker", "name", "close"]
+    assert df.iloc[0]["ticker"] == "BINANCE:BTCUSDT"
+    assert df.iloc[0]["close"] == 95000.0
