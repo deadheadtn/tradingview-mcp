@@ -1,4 +1,4 @@
-mcp>=1.0.0
+mcp>=1.0.0,<2.0.0
 requests>=2.31.0
 tradingview-ta>=3.3.0
 pandas>=2.2.0
