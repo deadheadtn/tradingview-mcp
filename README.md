@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.jpg" alt="TradingView MCP Server" width="100%" />
+</p>
+
 # TradingView MCP Server
 
 [![CI](https://github.com/deadheadtn/tradingview-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/deadheadtn/tradingview-mcp/actions/workflows/ci.yml)
