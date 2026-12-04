@@ -47,9 +47,13 @@ pip install -r requirements.txt
 python mcp_server.py
 ```
 
-Or install in editable mode and run via the console script:
+Or install directly via `pip` / `uvx` without cloning first:
 
 ```bash
+# Instant launch with uvx
+uvx --from git+https://github.com/deadheadtn/tradingview-mcp tradingview-mcp
+
+# Or install in editable mode locally
 pip install -e .
 tradingview-mcp
 ```
