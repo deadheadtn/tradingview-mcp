@@ -8,6 +8,15 @@ version = "0.2.0"
 description = "A Model Context Protocol (MCP) server exposing TradingView market data, technical analysis, options volatility, news, and backtesting tools."
 readme = "README.md"
 license = { text = "MIT" }
+authors = [{ name = "Nejmeddine Khechine" }]
+keywords = ["mcp", "tradingview", "technical-analysis", "market-data", "backtesting"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=1.0.0,<2.0.0",
@@ -28,6 +37,11 @@ dev = [
 
 [project.scripts]
 tradingview-mcp = "mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/deadheadtn/tradingview-mcp"
+Repository = "https://github.com/deadheadtn/tradingview-mcp"
+Issues = "https://github.com/deadheadtn/tradingview-mcp/issues"
 
 [tool.setuptools]
 py-modules = ["mcp_server", "tradingview_historical_fetcher", "tradingview_screener_compat"]
